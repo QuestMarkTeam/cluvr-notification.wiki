@@ -250,25 +250,13 @@ public class JwtUserExtractor {
 
 ### 알림 발송 플로우
 
-1. **API Server**가 유저의 행동(댓글 작성, 좋아요 등)에 따라 알림 이벤트를 발생시킴
-2. 해당 알림 이벤트는 **RabbitMQ**를 통해 **Notification Service**로 전달됨
-3. **Notification Service**는 알림을 생성하고 **MongoDB**에 저장 (`isRead = false`)
-4. 동시에 **Notification Service**는 **SSE 연결된 클라이언트(Client)**에게 알림 전송을 시도함
-5. 두 가지 경우의 수:
-   - ✅ **SSE 연결이 되어 있는 경우**: 클라이언트에게 알림 전송 성공 → `isRead = true`로 업데이트
-   - ❌ **SSE 연결이 없는 경우**: MongoDB에는 `isRead = false` 상태로 유지됨 (다음 접속 시 전달)
+![image](https://github.com/user-attachments/assets/af476b02-2660-417b-b8cd-af42ed3777e6)
 
 ---
 
 ### SSE 연결 시 미읽음 알림 처리
 
-1. **Client**가 `/notifications/connect`로 SSE 연결을 요청
-2. **Notification Service**는 사용자 전용 큐를 **RabbitMQ**에 생성 및 바인딩함
-3. 동시에 해당 사용자의 `isRead = false` 상태인 알림들을 **MongoDB**에서 조회
-4. 이 미읽음 알림들을 **SSE를 통해 클라이언트로 전송**
-5. 전송에 성공한 알림들은 **MongoDB에서 `isRead = true`로 업데이트**
-6. 이후 클라이언트는 **실시간 알림 수신 대기 상태**를 유지함
-
+![image](https://github.com/user-attachments/assets/cb41b61a-17d2-4549-a218-b25149973b14)
 ---
 ## 📊 성능 고려사항
 
